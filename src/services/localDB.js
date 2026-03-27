@@ -12,6 +12,8 @@ const KEYS = {
     profiles: "sf_profiles",
     achievements: "sf_achievements",
     autoMissed: "sf_auto_missed",
+    inventory: "sf_inventory",
+    equipped: "sf_equipped",
 };
 
 function read(key) {
@@ -48,7 +50,7 @@ export function register(email, password) {
     // Init stats for new user
     const allStats = read(KEYS.stats) || {};
     if (!allStats[newUser.id]) {
-        allStats[newUser.id] = { xp: 0, level: 1, streak: 0, last_completed_date: null };
+        allStats[newUser.id] = { xp: 0, level: 1, streak: 0, coins: 0, last_completed_date: null };
         write(KEYS.stats, allStats);
     }
 
@@ -260,3 +262,54 @@ export function setAutoMissedDate(userId, dateStr) {
     all[userId] = dateStr;
     write(KEYS.autoMissed, all);
 }
+
+// ─── Coins ──────────────────────────────────────────
+
+export function addCoins(userId, amount) {
+    const all = read(KEYS.stats) || {};
+    if (!all[userId]) return;
+    all[userId].coins = (all[userId].coins || 0) + amount;
+    write(KEYS.stats, all);
+    return all[userId].coins;
+}
+
+export function spendCoins(userId, amount) {
+    const all = read(KEYS.stats) || {};
+    if (!all[userId]) return false;
+    const current = all[userId].coins || 0;
+    if (current < amount) return false;
+    all[userId].coins = current - amount;
+    write(KEYS.stats, all);
+    return true;
+}
+
+// ─── Inventory & Equipped ────────────────────────────
+
+export function getInventory(userId) {
+    const all = read(KEYS.inventory) || {};
+    return all[userId] || [];
+}
+
+export function addToInventory(userId, itemId) {
+    const all = read(KEYS.inventory) || {};
+    if (!all[userId]) all[userId] = [];
+    if (!all[userId].includes(itemId)) all[userId].push(itemId);
+    write(KEYS.inventory, all);
+}
+
+export function getEquipped(userId) {
+    const all = read(KEYS.equipped) || {};
+    return all[userId] || {};
+}
+
+export function setEquipped(userId, slot, itemId) {
+    const all = read(KEYS.equipped) || {};
+    if (!all[userId]) all[userId] = {};
+    if (itemId === null) {
+        delete all[userId][slot];
+    } else {
+        all[userId][slot] = itemId;
+    }
+    write(KEYS.equipped, all);
+}
+

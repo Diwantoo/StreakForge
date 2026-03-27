@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Stats from "./pages/Stats";
 import Achievements from "./pages/Achievements";
+import Shop from "./pages/Shop";
 import * as db from "./services/localDB";
 
 const initialStats = {
@@ -135,6 +136,10 @@ function App() {
           <Route
             path="/achievements"
             element={user ? <Achievements auth={authContext} /> : <Navigate to="/login" replace />}
+          />
+          <Route
+            path="/shop"
+            element={user ? <Shop auth={authContext} /> : <Navigate to="/login" replace />}
           />
           <Route path="*" element={<Navigate to={user ? "/dashboard" : "/login"} replace />} />
         </Routes>

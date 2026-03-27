@@ -104,12 +104,16 @@ function Navbar({ auth }) {
         {user ? <NavLink to="/dashboard" className="nav-link">Dashboard</NavLink> : null}
         {user ? <NavLink to="/stats" className="nav-link">Stats</NavLink> : null}
         {user ? <NavLink to="/achievements" className="nav-link">Achievements</NavLink> : null}
+        {user ? <NavLink to="/shop" className="nav-link">Shop</NavLink> : null}
         {!user ? <NavLink to="/login" className="nav-link">Login</NavLink> : null}
         {!user ? <NavLink to="/register" className="nav-link">Register</NavLink> : null}
       </nav>
 
       {user ? (
         <div className="nav-user" ref={dropdownRef}>
+          <div className="nav-coin-badge" title="Your coins">
+            🪙 <span>{stats?.coins || 0}</span>
+          </div>
           <div
             className="nav-avatar-circle"
             onClick={() => setShowProfile(!showProfile)}

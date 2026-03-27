@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import Avatar from "../components/Avatar";
+import Character from "../components/Character";
+import { getTierInfo } from "../components/LevelUpModal";
 import CreateHabitModal from "../components/CreateHabitModal";
 import HabitCard from "../components/HabitCard";
 import LevelUpModal from "../components/LevelUpModal";
 import * as db from "../services/localDB";
 import { addXP, calculateLevel, updateStreak } from "../utils/gamification";
+import { COIN_PER_LEVELUP } from "../utils/shopItems";
 
 function Dashboard({ auth }) {
   const { user, stats, refreshStats } = auth;
@@ -142,6 +144,8 @@ function Dashboard({ auth }) {
       refreshStats();
 
       if (nextLevel > prevLevel) {
+        db.addCoins(user.id, COIN_PER_LEVELUP);
+        refreshStats();
         setLevelUpLevel(nextLevel);
       }
     } catch (err) {
@@ -187,7 +191,27 @@ function Dashboard({ auth }) {
           </div>
         </div>
 
-        <Avatar level={stats.level || 1} xp={stats.xp || 0} />
+        <div className="stat-card stat-coins">
+          <div className="stat-icon-wrap">🪙</div>
+          <div>
+            <p className="stat-label">Coins</p>
+            <h3 className="stat-value">{stats.coins || 0}</h3>
+          </div>
+        </div>
+
+        <div className="dash-char-card">
+          <Character userId={user?.id} size="md" />
+          <div className="dash-char-info">
+            <p className="dash-char-tier" style={{ color: getTierInfo(stats.level || 1).color }}>
+              {getTierInfo(stats.level || 1).name}
+            </p>
+            <p className="dash-char-level">Level {stats.level || 1}</p>
+            <div className="dash-char-xp-bar">
+              <div className="dash-char-xp-fill" style={{ width: `${Math.min(100, ((stats.xp || 0) - ((stats.level || 1) - 1) * 100) / 100 * 100)}%` }} />
+            </div>
+            <p className="dash-char-xp-text">{stats.xp || 0} / {(stats.level || 1) * 100} XP</p>
+          </div>
+        </div>
       </div>
 
       {/* Today's Progress */}
@@ -232,16 +256,22 @@ function Dashboard({ auth }) {
         )}
 
         <ul className="habit-list-v2">
-          {habits.map((habit) => (
-            <HabitCard
-              key={habit.id}
-              habit={habit}
-              busy={busyId === habit.id}
-              todayStatus={todayLogs[habit.id] || null}
-              onComplete={handleComplete}
-              onDelete={confirmDelete}
-            />
-          ))}
+          {[...habits]
+            .sort((a, b) => {
+              const aDone = todayLogs[a.id] === "completed" ? 1 : 0;
+              const bDone = todayLogs[b.id] === "completed" ? 1 : 0;
+              return aDone - bDone;
+            })
+            .map((habit) => (
+              <HabitCard
+                key={habit.id}
+                habit={habit}
+                busy={busyId === habit.id}
+                todayStatus={todayLogs[habit.id] || null}
+                onComplete={handleComplete}
+                onDelete={confirmDelete}
+              />
+            ))}
         </ul>
 
         {error && (

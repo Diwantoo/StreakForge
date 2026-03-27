@@ -86,6 +86,9 @@ function LevelUpModal({ level, onClose }) {
                     <span className="levelup-level-num">{level}</span>
                 </div>
                 <p className="levelup-tier-name" style={{ color: tierInfo.color }}>{tierInfo.name}</p>
+                <div className="levelup-reward-row">
+                    <span className="levelup-reward-coin">🪙 +50 Coins</span>
+                </div>
                 <p className="levelup-subtitle">Keep forging your streaks! 🔥</p>
 
                 <button className="levelup-btn" onClick={() => { setVisible(false); setTimeout(onClose, 400); }}>
